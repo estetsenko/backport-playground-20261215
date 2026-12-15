@@ -55,8 +55,14 @@ jobs:
                 ...repo, state: 'all', base: branch,
                 head: repo.owner + ':backport-' + number + '-to-' + branch
               });
-              if (existing.length) results.push([branch, '#' + existing[0].number]);
-              else targets.push(branch);
+              if (existing.length) {
+                results.push([branch, '#' + existing[0].number]);
+              } else {
+                targets.push(branch);
+              }
+            }
+            for (const [branch, result] of results) {
+              if (!result.startsWith('#')) core.warning(branch + ': ' + result);
             }
             core.setOutput('targets', targets.join(' '));
             core.setOutput('results', results);
@@ -87,9 +93,11 @@ jobs:
         env:
           RESULTS: ${{ steps.plan.outputs.results }}
           TARGETS: ${{ steps.plan.outputs.targets }}
+          SUCCESS: ${{ steps.backport.outputs.was_successful }}
           CREATED: ${{ steps.backport.outputs.created_pull_numbers }}
         with:
           script: |
+            if (process.env.SUCCESS === 'false') core.setFailed('One or more backports failed');
             const repo = context.repo;
             const issue = { ...repo, issue_number: context.payload.pull_request.number };
             const marker = '<!-- qubership-backport-results -->';
@@ -110,7 +118,10 @@ jobs:
             }
             const key = branch => branch.replaceAll('`', '&#96;').replaceAll('|', '\\|');
             for (const [branch, result] of JSON.parse(process.env.RESULTS)) {
-              rows.set(key(branch), result);
+              // Preserve the original conflict note across retries.
+              if (rows.get(key(branch)) !== result + ' (draft with conflicts)') {
+                rows.set(key(branch), result);
+              }
             }
             for (const branch of process.env.TARGETS.split(' ').filter(Boolean)) {
               rows.set(key(branch), '[No PR created](' + run + ')');
