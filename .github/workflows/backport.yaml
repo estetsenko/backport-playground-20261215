@@ -11,4 +11,4 @@ permissions:
 
 jobs:
   backport:
-    uses: ./.github/workflows/generic-backport.yaml
+    uses: Netcracker/qubership-core-infra/.github/workflows/generic-backport.yaml@feat/generic-backport
