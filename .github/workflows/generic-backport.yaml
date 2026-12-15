@@ -10,7 +10,7 @@ permissions:
 jobs:
   backport:
     if: >-
-      github.event_name == 'pull_request_target' &&
+      github.event_name == 'pull_request' &&
       github.event.pull_request.base.ref == 'main' &&
       github.event.pull_request.merged == true &&
       ((github.event.action == 'closed' && contains(toJSON(github.event.pull_request.labels.*.name), '"backport:')) ||
