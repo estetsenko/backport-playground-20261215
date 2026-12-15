@@ -1,0 +1,11 @@
+name: Event check
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+    types: [closed, labeled]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok
