@@ -1,1 +1,5 @@
+<<<<<<< HEAD
 divergent
+=======
+changed
+>>>>>>> 8251d84 (Third change (#5))
